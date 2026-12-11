@@ -119,9 +119,59 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
 
 - Claude Code 2.1.319: `claude plugin validate` passes for the plugin and the marketplace.
 - The Agent Plugins files validate against the published schemas.
-- Codex app 26.1201 (codex-cli 0.174): the plugin's server entry loads (`codex mcp list` shows `logvisi`); version 1.0.0 did not.
+- Codex app 26.1201 (codex-cli 0.174), 2026-12-11, version 1.0.4: installed from this marketplace, sign-in on install completed (Codex identified itself with a client-id metadata document), and a chat listed all 40 tools and the skill. Tool calls from Codex were not tested in that run.
 - Not tested: installing from GitHub in Claude Code, and installing in the Copilot CLI or in VS Code. Those files follow the
   vendors' documentation as read on 2026-12-11.
+
+## Known issues with Codex
+
+Both were found on 2026-12-11 with the Codex app 26.1201 (codex-cli 0.174.0-alpha.17) and are
+fixed in 1.0.4. They are written down because neither gives the user an error, and both come
+back if the Codex folder is "tidied" to match the other one. `scripts/check.py` fails on either.
+
+### 1. A root `plugin.json` hides most of the tools (1.0.0 to 1.0.3)
+
+- What the user saw: the plugin installed, sign-in worked, and Codex reported 15 Lögvísi tools:
+  11 appeals tools, 3 court tools and `account_status`. No lagasafn or reglugerðasafn tool. Asked
+  what an article of a law says, Codex answered from althingi.is.
+- Cause: Codex reads a plugin whose manifest is a root `plugin.json` as an Agent Plugins package.
+  For those it shows its model only the MCP tools whose definitions fit in 64,000 bytes for all
+  such plugins together, and no single tool above 8,000 bytes
+  (`MAX_AGENT_PLUGIN_MCP_TOTAL_BYTES` and `MAX_AGENT_PLUGIN_MCP_SPEC_BYTES` in
+  `codex-rs/core/src/mcp_tool_exposure.rs`). A tool that does not fit is hidden and nothing is
+  logged. The 40 Lögvísi tool definitions are well above 64,000 bytes.
+- What decides the format: `codex-rs/core-plugins/src/manifest.rs`. A root `plugin.json` is the
+  Agent Plugins format; `.codex-plugin/plugin.json` is Codex's own format, which has no limit.
+- Fix: `codex/logvisi/` carries `.codex-plugin/plugin.json` (with `"mcpServers": "./.mcp.json"`,
+  `"skills": "./skills/"` and a top-level `interface` block) and `.mcp.json`, and no root
+  `plugin.json`.
+- How to see it again: in a Codex chat ask which Lögvísi tools it has. Fewer than 40 means the
+  limit is back. Codex's server list still says 40 (`tool_count=40` in `~/.codex/logs_2.sqlite`),
+  so count what the model reports, not what the server list shows.
+- The limits are constants in Codex's source and may change in a later Codex version.
+
+### 2. An extra key on the server entry drops the server (1.0.0)
+
+- What the user saw: the plugin page listed the skill and no MCP server, Codex never contacted
+  the server and never asked to sign in, and it tried to open logvisi.is in its own browser.
+- Cause: the server entry carried an `extensions` block with OpenAI sign-in settings, taken from
+  OpenAI's plugin documentation. Codex refused the entry: "unknown field `extensions`, expected
+  `url` or `headers`" (a WARN from `codex_core_plugins::loader` in `~/.codex/logs_2.sqlite`).
+- Fix: the entry is `type` and `url` only. Codex finds the sign-in addresses from the server's
+  published metadata.
+
+### Smaller things worth knowing
+
+- Codex shows at most three default prompts and drops the rest.
+- Codex reads the website from `interface.websiteURL`, not from `homepage`.
+- After a push, the Codex app keeps its old copy of the marketplace. Refresh it with
+  `codex plugin marketplace upgrade logvisi`. On Windows the app does not put `codex` on PATH;
+  the program is `codex.exe` in the app's `resources` folder.
+- The page "Authentication complete. You may close this window." after sign-in is served by
+  Codex on the user's own machine and cannot be changed from here.
+- To see how Codex reads a plugin without installing it: add this checkout as a marketplace in a
+  throwaway `CODEX_HOME` (`codex plugin marketplace add <path>`), then `codex mcp list` and the
+  app server's `plugin/read` request.
 
 ## License
 
