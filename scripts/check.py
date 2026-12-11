@@ -22,6 +22,12 @@ Why each check exists:
   core/src/mcp_tool_exposure.rs, MAX_AGENT_PLUGIN_MCP_TOTAL_BYTES). With 1.0.0 to 1.0.3 that hid
   25 of the 40 Lögvísi tools, every lagasafn and reglugerðasafn tool among them, with no message.
   A plugin in Codex's own format is not limited. If this check fails, do not add the file back.
+* One description for each client. The three manifests are shown by three different clients:
+  `plugins/logvisi/plugin.json` by GitHub Copilot (the CLI and VS Code),
+  `plugins/logvisi/.claude-plugin/plugin.json` by Claude, `codex/logvisi/.codex-plugin/plugin.json`
+  by Codex. Until 1.0.9 the check forced one shared description, which told Copilot and Codex
+  users that Lögvísi gives "Claude" access and to press "Connect", a button only the Claude app
+  has. Name and version still have to agree; a description must name its own client and no other.
 * No extra keys on the server entry. Until 1.0.0 the Codex file carried an OpenAI sign-in block
   (`extensions`) on the server entry. Codex (app 26.1201, codex-cli 0.174) refuses the whole
   entry with "unknown field `extensions`, expected `url` or `headers`": the plugin installs, the
@@ -75,6 +81,16 @@ def schema_errors(schema_name: str, document) -> list[str]:
 
 
 ALLOWED_SERVER_KEYS = {"type", "url", "headers"}
+
+# Each client shows its own manifest's description, so each description names that client and the
+# way that client signs in. The words below are one client's own; they must not appear in the
+# description another client shows. ("Connect við" is the button in the Claude app.)
+DESCRIPTION_OWN_WORDS = (
+    ("Copilot", "GitHub Copilot"),
+    ("Claude", "Claude"),
+    ("Codex", "Codex"),
+    ("Connect við", "Claude"),
+)
 
 
 def frontmatter_name(text: str) -> str | None:
@@ -133,7 +149,7 @@ def check_manifests() -> None:
         fail(f"plugins/logvisi/mcp.json breaks the published schema: {error}")
 
     if portable_manifest and codex_manifest:
-        for key in ("name", "version", "description", "author", "homepage", "keywords"):
+        for key in ("name", "version", "author", "homepage", "keywords"):
             if portable_manifest.get(key) != codex_manifest.get(key):
                 fail(f"codex/logvisi/.codex-plugin/plugin.json and plugins/logvisi/plugin.json disagree on {key!r}")
         portable_interface = ((portable_manifest.get("extensions") or {}).get("com.openai") or {}).get("interface")
@@ -149,9 +165,21 @@ def check_manifests() -> None:
         fail('codex/logvisi/.mcp.json: "type" must be "http"')
 
     if portable_manifest and claude_manifest:
-        for key in ("name", "version", "description"):
+        for key in ("name", "version"):
             if portable_manifest.get(key) != claude_manifest.get(key):
                 fail(f".claude-plugin/plugin.json and plugin.json disagree on {key!r}")
+
+    for label, manifest, client in (
+        ("plugins/logvisi/plugin.json", portable_manifest, "GitHub Copilot"),
+        ("plugins/logvisi/.claude-plugin/plugin.json", claude_manifest, "Claude"),
+        ("codex/logvisi/.codex-plugin/plugin.json", codex_manifest, "Codex"),
+    ):
+        description = (manifest or {}).get("description") or ""
+        if client not in description:
+            fail(f"{label}: the description does not name {client}, the client that shows it")
+        for phrase, owner in DESCRIPTION_OWN_WORDS:
+            if owner != client and phrase in description:
+                fail(f"{label}: the description says {phrase!r}, which belongs to {owner}, not {client}")
 
     urls = {
         "plugins/logvisi/mcp.json": ((portable_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("url"),

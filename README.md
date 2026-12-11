@@ -67,12 +67,30 @@ codex mcp login logvisi
 
 ## GitHub Copilot CLI
 
+Install the CLI first if you do not have it (`npm install -g @github/copilot`, or
+`winget install GitHub.Copilot`), then:
+
 ```
 copilot plugin marketplace add sverrirs/logvisi-agent-plugins
 copilot plugin install logvisi@logvisi
 ```
 
 Or straight from the repository: `copilot plugin install sverrirs/logvisi-agent-plugins:plugins/logvisi`.
+
+`copilot plugin list` should then show `logvisi@logvisi`, and `copilot mcp list` should show
+`logvisi (http)` under "Plugin servers".
+
+Your GitHub account needs a Copilot plan that allows the CLI and third-party MCP servers. Without
+one, Copilot answers "Third-party MCP servers are disabled by your organization's Copilot policy"
+and "Access denied by policy settings", and never contacts Lögvísi. The settings are at
+https://github.com/settings/copilot (for an organization account, its administrator sets them).
+
+To get a new version:
+
+```
+copilot plugin marketplace update logvisi
+copilot plugin update logvisi
+```
 
 ## GitHub Copilot in VS Code
 
@@ -132,6 +150,10 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
 `plugins/logvisi/.claude-plugin/plugin.json`, `codex/logvisi/.codex-plugin/plugin.json` and
 `.github/plugin/marketplace.json` together; the check fails when they differ.
 
+Each of the three manifests carries its own `description`, because each is shown by a different
+client: it names that client and how that client signs in. The check fails when a description
+names another client.
+
 ## What has been tested
 
 - Claude Code 2.1.319: `claude plugin validate` passes for the plugin and the marketplace.
@@ -141,8 +163,13 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
   Claude Code were not finished in that run.
 - The Agent Plugins files validate against the published schemas.
 - Codex app 26.1201 (codex-cli 0.174), 2026-12-11, version 1.0.4: installed from this marketplace, sign-in on install completed (Codex identified itself with a client-id metadata document), and a chat listed all 40 tools and the skill. Tool calls from Codex were not tested in that run.
-- Not tested: installing in the Copilot CLI or in VS Code. Those files follow the
-  vendors' documentation as read on 2026-12-11.
+- Copilot CLI 1.0.124 on Windows, 2026-12-11, version 1.0.9: the two install commands above work,
+  `copilot plugin list` shows `logvisi@logvisi (v1.0.9)` with one skill, and `copilot mcp get logvisi`
+  shows type `http`, the server address and "Source plugin: logvisi". So the CLI accepts
+  `"type": "streamable-http"` in `mcp.json`. Sign-in and tool calls were not reached: the GitHub
+  account used had no Copilot access.
+- Not tested: installing in VS Code. Those steps follow the vendor's documentation as read on
+  2026-12-11.
 
 ## What the Claude app shows, and what it does not
 
