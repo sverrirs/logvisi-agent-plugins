@@ -28,15 +28,24 @@ claude plugin marketplace add sverrirs/logvisi-agent-plugins
 claude plugin install logvisi@logvisi
 ```
 
-Installing does not sign you in. Sign in once, in a terminal:
+Installing does not sign you in. Sign in once, in one of three ways:
+
+- In the Claude desktop app: open the Lögvísi plugin page and press Connect beside `logvisi`.
+- In Claude Code: run `/mcp`, choose `plugin:logvisi:logvisi` and sign in.
+- In a terminal: `claude mcp login plugin:logvisi:logvisi` (not yet tried with a plugin server).
+
+Until then Claude Code shows the server as "Needs authentication" and gives the model none of its
+tools; the skill tells the model to ask you to sign in when that happens.
+
+To get a new version, refresh the marketplace first, then update:
 
 ```
-claude mcp login plugin:logvisi:logvisi
+claude plugin marketplace update logvisi
+claude plugin update logvisi@logvisi
 ```
 
-or start Claude Code, run `/mcp`, choose `plugin:logvisi:logvisi` and sign in. Until then Claude Code
-shows the server as "Needs authentication" and gives the model none of its tools; the skill tells
-the model to ask you to sign in when that happens.
+Removing and adding the plugin again without the refresh installs the old version, because the
+plugin is read from the local copy of the marketplace. Restart Claude afterwards.
 
 To try it from a local checkout without installing: `claude --plugin-dir ./plugins/logvisi`.
 
@@ -126,10 +135,25 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
 ## What has been tested
 
 - Claude Code 2.1.319: `claude plugin validate` passes for the plugin and the marketplace.
+- Claude desktop app 18.57950 with Claude Code 2.1.337, 2026-12-11, versions 1.0.5 to 1.0.9: installed
+  from this marketplace on GitHub. The plugin page shows the manifest's display name, description
+  and version, the connector with a Connect button, and the skill. Sign-in and tool calls from
+  Claude Code were not finished in that run.
 - The Agent Plugins files validate against the published schemas.
 - Codex app 26.1201 (codex-cli 0.174), 2026-12-11, version 1.0.4: installed from this marketplace, sign-in on install completed (Codex identified itself with a client-id metadata document), and a chat listed all 40 tools and the skill. Tool calls from Codex were not tested in that run.
-- Not tested: installing from GitHub in Claude Code, and installing in the Copilot CLI or in VS Code. Those files follow the
+- Not tested: installing in the Copilot CLI or in VS Code. Those files follow the
   vendors' documentation as read on 2026-12-11.
+
+## What the Claude app shows, and what it does not
+
+Seen on 2026-12-11 on the plugin page of the Claude desktop app:
+
+- The description is shown as plain text. Line breaks are kept; HTML tags and markdown are shown
+  as written. Write it as short paragraphs and lines that start with a bullet character.
+- A plugin from a marketplace of your own shows "Unknown developer" and a generic icon, although
+  the manifest names an author and an icon. The plugins that show a developer and a logo are
+  listed in Anthropic's directory. How the app decides is not documented.
+- The plugin format has no field for example prompts or categories; they are in the description.
 
 ## Known issues with Codex
 
