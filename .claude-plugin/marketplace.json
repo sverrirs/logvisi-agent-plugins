@@ -1,12 +1,28 @@
 {
   "name": "logvisi",
   "description": "Plugins that connect AI coding tools to Lögvísi, the Icelandic legal research service.",
-  "owner": { "name": "K65 ehf.", "url": "https://logvisi.is" },
+  "owner": {
+    "name": "K65 ehf.",
+    "url": "https://logvisi.is"
+  },
   "plugins": [
     {
       "name": "logvisi",
       "source": "./plugins/logvisi",
-      "description": "The Lögvísi MCP connection and a skill that tells the model when and how to use it."
+      "description": "Icelandic legal research in Claude Code through the Lögvísi MCP server: appeals board rulings, court judgments, the lagasafn and the reglugerðasafn, with a skill that tells the model which tool fits which question. Needs a Lögvísi account whose team has the AI connection switched on.",
+      "displayName": "Lögvísi",
+      "author": {
+        "name": "K65 ehf.",
+        "url": "https://logvisi.is"
+      },
+      "category": "productivity",
+      "homepage": "https://logvisi.is/gervigreind",
+      "tags": [
+        "legal",
+        "iceland",
+        "law",
+        "mcp"
+      ]
     }
   ]
 }

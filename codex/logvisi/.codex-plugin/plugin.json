@@ -1,7 +1,7 @@
 {
   "name": "logvisi",
-  "version": "1.0.6",
-  "description": "Icelandic legal research through the Lögvísi MCP server: appeals board rulings, court judgments, the lagasafn and the reglugerðasafn. Needs a Lögvísi account whose team has the AI connection switched on.",
+  "version": "1.0.7",
+  "description": "Icelandic legal research through the Lögvísi MCP server: rulings of the appeals boards (kærunefnd útlendingamála, kærunefnd útboðsmála, úrskurðarnefnd velferðarmála, kærunefnd jafnréttismála), court judgments, the lagasafn and the reglugerðasafn. Look up a provision and how it has changed, find the rulings that cite it, count outcomes and compare cases. Try: „Hvað segir 2. mgr. 36. gr. laga nr. 80/2016 og hvernig hefur greinin breyst?“, „Hversu oft felldi kærunefnd útlendingamála ákvarðanir úr gildi á árunum 2023 til 2025?“, „Finndu dóma Landsréttar um ítrekaðan ölvunarakstur og berðu saman refsingarnar.“ Needs a Lögvísi account whose team has the AI connection switched on. After installing, connect the logvisi connector and sign in.",
   "author": {
     "name": "K65 ehf.",
     "url": "https://logvisi.is"
