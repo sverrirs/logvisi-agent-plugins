@@ -82,6 +82,7 @@ says they do not support remote servers that sign in with OAuth.
 | `plugins/logvisi/plugin.json`, `mcp.json`, `skills/` | Copilot CLI, VS Code (Agent Plugins 1.0 format) |
 | `plugins/logvisi/.claude-plugin/plugin.json`, `.mcp.json`, `skills/` | Claude Code |
 | `codex/logvisi/` | Codex. The same files as `plugins/logvisi/` |
+| `*/assets/logo.png`, `logo-dark.png` | The Lögvísi mark, shown by Codex (`extensions.com.openai.interface` in `plugin.json`: logo, website, short description). Claude Code and the Agent Plugins format have no logo field |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace |
 | `.github/plugin/marketplace.json` | Copilot CLI and VS Code marketplace |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
