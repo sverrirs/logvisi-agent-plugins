@@ -19,12 +19,12 @@ Lögvísi account.
   free and show what a call costs before you make it.
 - Privacy policy: https://logvisi.is/personuvernd
 
-In the commands below, `OWNER/REPO` is this repository's address on GitHub.
+
 
 ## Claude Code
 
 ```
-claude plugin marketplace add OWNER/REPO
+claude plugin marketplace add sverrirs/logvisi-agent-plugins
 claude plugin install logvisi@logvisi
 ```
 
@@ -35,7 +35,7 @@ To try it from a local checkout without installing: `claude --plugin-dir ./plugi
 ## OpenAI Codex
 
 ```
-codex plugin marketplace add OWNER/REPO
+codex plugin marketplace add sverrirs/logvisi-agent-plugins
 ```
 
 Then open the plugin browser (`/plugins` in the Codex CLI, or the Plugins page in the app),
@@ -51,11 +51,11 @@ codex mcp login logvisi
 ## GitHub Copilot CLI
 
 ```
-copilot plugin marketplace add OWNER/REPO
+copilot plugin marketplace add sverrirs/logvisi-agent-plugins
 copilot plugin install logvisi@logvisi
 ```
 
-Or straight from the repository: `copilot plugin install OWNER/REPO:plugins/logvisi`.
+Or straight from the repository: `copilot plugin install sverrirs/logvisi-agent-plugins:plugins/logvisi`.
 
 ## GitHub Copilot in VS Code
 
@@ -114,7 +114,7 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
 - Claude Code 2.1.319: `claude plugin validate` passes for the plugin and the marketplace.
 - The Agent Plugins files validate against the published schemas.
 - The sign-in addresses in the Codex file match what the server publishes.
-- Not tested: installing in Codex, in the Copilot CLI or in VS Code. Those files follow the
+- Not tested: installing from GitHub in Claude Code, and installing in Codex, in the Copilot CLI or in VS Code. Those files follow the
   vendors' documentation as read on 2026-12-11.
 
 ## License
