@@ -3,18 +3,7 @@
   "mcpServers": {
     "logvisi": {
       "type": "streamable-http",
-      "url": "https://mcp.logvisi.is/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "authorizationUrl": "https://mcp.logvisi.is/oauth/authorize",
-            "tokenUrl": "https://mcp.logvisi.is/oauth/token",
-            "client": { "mode": "cimd" },
-            "baseScopes": ["logvisi:read", "offline_access"]
-          }
-        }
-      }
+      "url": "https://mcp.logvisi.is/mcp"
     }
   }
 }

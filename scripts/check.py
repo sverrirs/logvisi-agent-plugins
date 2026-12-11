@@ -14,16 +14,19 @@ Why each check exists:
   logvisi.is/tengja. The copies here must be byte-identical to it, or a client installed through a
   plugin reads different instructions from one installed by hand.
 * Two plugin folders. `plugins/logvisi` follows the published Agent Plugins 1.0 schemas exactly
-  (Claude Code, GitHub Copilot CLI, VS Code). `codex/logvisi` is the same plugin plus the OpenAI
-  sign-in block that OpenAI's plugin documentation asks for on the server entry and that the
-  published schema does not allow. Apart from that block the two must be identical.
-* The sign-in addresses in the Codex block must be the ones the server publishes (--live).
+  (Claude Code, GitHub Copilot CLI, VS Code). `codex/logvisi` is the folder the Codex marketplace
+  points at and must be identical to it.
+* No extra keys on the server entry. Until 1.0.0 the Codex file carried an OpenAI sign-in block
+  (`extensions`) on the server entry. Codex (app 26.1201, codex-cli 0.174) refuses the whole
+  entry with "unknown field `extensions`, expected `url` or `headers`": the plugin installs, the
+  skill loads, and the MCP server is dropped without any message to the user. If this check
+  fails, do not add the key back; Codex finds the sign-in addresses itself from the server's
+  published metadata, which --live confirms is there.
 """
 
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import shutil
 import sys
@@ -65,12 +68,7 @@ def schema_errors(schema_name: str, document) -> list[str]:
     return [error.message[:200] for error in Draft202012Validator(schema).iter_errors(document)]
 
 
-def without_openai_auth(mcp):
-    """The Codex MCP file with the OpenAI extension removed from every server entry."""
-    stripped = copy.deepcopy(mcp)
-    for server in (stripped or {}).get("mcpServers", {}).values():
-        server.pop("extensions", None)
-    return stripped
+ALLOWED_SERVER_KEYS = {"type", "url", "headers"}
 
 
 def frontmatter_name(text: str) -> str | None:
@@ -124,13 +122,13 @@ def check_manifests() -> None:
         fail(f"plugins/logvisi/plugin.json breaks the published schema: {error}")
     for error in schema_errors("mcp", portable_mcp):
         fail(f"plugins/logvisi/mcp.json breaks the published schema: {error}")
-    for error in schema_errors("mcp", without_openai_auth(codex_mcp)):
-        fail(f"codex/logvisi/mcp.json (sign-in block removed) breaks the published schema: {error}")
+    for error in schema_errors("mcp", codex_mcp):
+        fail(f"codex/logvisi/mcp.json breaks the published schema: {error}")
 
     if portable_manifest != codex_manifest:
         fail("codex/logvisi/plugin.json differs from plugins/logvisi/plugin.json")
-    if without_openai_auth(codex_mcp) != portable_mcp:
-        fail("codex/logvisi/mcp.json differs from plugins/logvisi/mcp.json in more than the sign-in block")
+    if codex_mcp != portable_mcp:
+        fail("codex/logvisi/mcp.json differs from plugins/logvisi/mcp.json")
 
     if portable_manifest and claude_manifest:
         for key in ("name", "version", "description"):
@@ -149,13 +147,16 @@ def check_manifests() -> None:
     if ((claude_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("type") != "http":
         fail('plugins/logvisi/.mcp.json: "type" must be "http"')
 
-    auth = (((codex_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("extensions", {}).get("com.openai") or {}).get("auth")
-    if not auth:
-        fail("codex/logvisi/mcp.json has no OpenAI sign-in block")
-    else:
-        for key in ("authorizationUrl", "tokenUrl"):
-            if not str(auth.get(key, "")).startswith(ISSUER + "/"):
-                fail(f"codex/logvisi/mcp.json: {key} is not on {ISSUER}")
+    # Codex drops a server entry that has any other key (see the module docstring).
+    for label, document in (
+        ("plugins/logvisi/mcp.json", portable_mcp),
+        ("plugins/logvisi/.mcp.json", claude_mcp),
+        ("codex/logvisi/mcp.json", codex_mcp),
+    ):
+        for name, server in ((document or {}).get("mcpServers") or {}).items():
+            extra = sorted(set(server) - ALLOWED_SERVER_KEYS)
+            if extra:
+                fail(f"{label}: server {name!r} has keys {extra}; Codex refuses the entry and loads no server")
     return
 
 
@@ -194,23 +195,18 @@ def check_marketplaces() -> None:
 
 
 def check_live() -> None:
-    codex_mcp = load(CODEX / "mcp.json") or {}
-    auth = ((codex_mcp.get("mcpServers", {}).get("logvisi") or {}).get("extensions", {}).get("com.openai") or {}).get("auth") or {}
+    """The server publishes what a client needs to sign in without any settings in the plugin."""
     try:
         with urllib.request.urlopen(ISSUER + "/.well-known/oauth-authorization-server", timeout=20) as response:
             published = json.load(response)
     except Exception as exc:  # noqa: BLE001 - any failure here is reported, never swallowed
         fail(f"--live: could not read the server's authorization metadata: {type(exc).__name__}: {exc}")
         return
-    if auth.get("authorizationUrl") != published.get("authorization_endpoint"):
-        fail(f"--live: authorizationUrl differs from the published {published.get('authorization_endpoint')!r}")
-    if auth.get("tokenUrl") != published.get("token_endpoint"):
-        fail(f"--live: tokenUrl differs from the published {published.get('token_endpoint')!r}")
-    missing = set(auth.get("baseScopes") or []) - set(published.get("scopes_supported") or [])
-    if missing:
-        fail(f"--live: the server does not publish these scopes: {sorted(missing)}")
-    if (auth.get("client") or {}).get("mode") == "cimd" and not published.get("client_id_metadata_document_supported"):
-        fail("--live: the server does not advertise client-id metadata documents, but client.mode is cimd")
+    for key in ("authorization_endpoint", "token_endpoint"):
+        if not str(published.get(key, "")).startswith(ISSUER + "/"):
+            fail(f"--live: the published {key} is not on {ISSUER}")
+    if not published.get("client_id_metadata_document_supported") and not published.get("registration_endpoint"):
+        fail("--live: the server advertises neither client-id metadata documents nor dynamic registration")
 
 
 def main() -> int:

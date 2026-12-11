@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "logvisi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Icelandic legal research through the Lögvísi MCP server: appeals board rulings, court judgments, the lagasafn and the reglugerðasafn. Needs a Lögvísi account whose team has the AI connection switched on.",
   "author": { "name": "K65 ehf.", "url": "https://logvisi.is" },
   "homepage": "https://logvisi.is/gervigreind",

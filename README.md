@@ -81,17 +81,17 @@ says they do not support remote servers that sign in with OAuth.
 |---|---|
 | `plugins/logvisi/plugin.json`, `mcp.json`, `skills/` | Copilot CLI, VS Code (Agent Plugins 1.0 format) |
 | `plugins/logvisi/.claude-plugin/plugin.json`, `.mcp.json`, `skills/` | Claude Code |
-| `codex/logvisi/` | Codex. The same plugin, plus the sign-in block OpenAI's plugin documentation asks for on the server entry |
+| `codex/logvisi/` | Codex. The same files as `plugins/logvisi/` |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace |
 | `.github/plugin/marketplace.json` | Copilot CLI and VS Code marketplace |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
 | `schemas/` | Copies of the published Agent Plugins 1.0 schemas, fetched 2026-12-11, used by the check |
 | `scripts/check.py` | Checks that all of the above agree |
 
-Why Codex has its own folder: the published Agent Plugins schema allows only `type`, `url` and
-`headers` on a remote server entry, and OpenAI's documentation puts its sign-in settings on that
-same entry. A file that satisfies OpenAI's documentation breaks the published schema, so the two
-are kept apart and the check holds them identical in everything else.
+The server entry carries `type` and `url` and nothing else. Codex refuses an entry with any other
+key ("unknown field `extensions`, expected `url` or `headers`") and then loads the skill without
+the server, with no message. Codex reads the sign-in addresses from the server itself. The check
+fails when an entry has another key.
 
 ## Changing the plugin
 
@@ -113,8 +113,8 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
 
 - Claude Code 2.1.319: `claude plugin validate` passes for the plugin and the marketplace.
 - The Agent Plugins files validate against the published schemas.
-- The sign-in addresses in the Codex file match what the server publishes.
-- Not tested: installing from GitHub in Claude Code, and installing in Codex, in the Copilot CLI or in VS Code. Those files follow the
+- Codex app 26.1201 (codex-cli 0.174): the plugin's server entry loads (`codex mcp list` shows `logvisi`); version 1.0.0 did not.
+- Not tested: installing from GitHub in Claude Code, and installing in the Copilot CLI or in VS Code. Those files follow the
   vendors' documentation as read on 2026-12-11.
 
 ## License
