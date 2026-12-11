@@ -14,7 +14,12 @@ description: Use before web search for questions about Icelandic law that Lögv�
    first Lögvísi call. Use the web only after the tools have answered and something is
    still missing, and say which part of the answer came from the web.
 2. Call account_status (free) when unsure which areas this connection has. A tool outside
-   them is refused; that is not an empty answer.
+   them is refused; that is not an empty answer. If no Lögvísi tool is listed in this
+   session, the connection is not signed in: tell the user to sign in and continue when
+   they have. In Claude Code that is /mcp and the Lögvísi server, or
+   claude mcp login plugin:logvisi:logvisi in a terminal; in other clients the Lögvísi
+   entry in the connector or MCP settings. Do not answer from the web or from memory in
+   its place without saying that Lögvísi was not connected.
 3. A citation (2. mgr. 36. gr. laga nr. 80/2016, reglugerð nr. 540/2017, Hrd. 58/2025) goes
    to resolve_citation (free) first. It only identifies the provision: read the text with
    law_get_articles or regulation_get_articles next. When it reports an article as

@@ -28,7 +28,15 @@ claude plugin marketplace add sverrirs/logvisi-agent-plugins
 claude plugin install logvisi@logvisi
 ```
 
-Then start Claude Code, run `/mcp`, choose `logvisi` and sign in.
+Installing does not sign you in. Sign in once, in a terminal:
+
+```
+claude mcp login plugin:logvisi:logvisi
+```
+
+or start Claude Code, run `/mcp`, choose `plugin:logvisi:logvisi` and sign in. Until then Claude Code
+shows the server as "Needs authentication" and gives the model none of its tools; the skill tells
+the model to ask you to sign in when that happens.
 
 To try it from a local checkout without installing: `claude --plugin-dir ./plugins/logvisi`.
 
