@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "logvisi",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Icelandic legal research through the Lögvísi MCP server: appeals board rulings, court judgments, the lagasafn and the reglugerðasafn. Needs a Lögvísi account whose team has the AI connection switched on.",
   "author": {
     "name": "K65 ehf.",
@@ -30,7 +30,9 @@
         "privacyPolicyURL": "https://logvisi.is/personuvernd",
         "termsOfServiceURL": "https://logvisi.is/notkunarskilmalar",
         "defaultPrompt": [
-          "Hvað segir 2. mgr. 36. gr. laga nr. 80/2016?"
+          "Hvað segir 2. mgr. 36. gr. laga nr. 80/2016 og hvernig hefur greinin breyst?",
+          "Hversu oft felldi kærunefnd útlendingamála ákvarðanir úr gildi á árunum 2023 til 2025?",
+          "Finndu dóma Landsréttar um ítrekaðan ölvunarakstur og berðu saman refsingarnar."
         ],
         "brandColor": "#091B2E",
         "composerIcon": "./assets/logo.png",

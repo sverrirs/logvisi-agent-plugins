@@ -2,7 +2,7 @@
   "name": "logvisi",
   "displayName": "Lögvísi",
   "description": "Icelandic legal research through the Lögvísi MCP server: appeals board rulings, court judgments, the lagasafn and the reglugerðasafn. Needs a Lögvísi account whose team has the AI connection switched on.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": {
     "name": "K65 ehf.",
     "url": "https://logvisi.is"
