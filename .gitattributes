@@ -1,0 +1,2 @@
+# The skill copies must stay byte-identical to the served one: no line-ending conversion.
+* -text

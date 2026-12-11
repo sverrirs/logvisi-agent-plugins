@@ -1,0 +1,12 @@
+{
+  "name": "logvisi",
+  "interface": { "displayName": "Lögvísi" },
+  "plugins": [
+    {
+      "name": "logvisi",
+      "source": { "source": "local", "path": "./codex/logvisi" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

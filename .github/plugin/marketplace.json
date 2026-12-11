@@ -1,0 +1,16 @@
+{
+  "name": "logvisi",
+  "owner": { "name": "K65 ehf." },
+  "metadata": {
+    "description": "Plugins that connect AI coding tools to Lögvísi, the Icelandic legal research service.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "logvisi",
+      "description": "The Lögvísi MCP connection and a skill that tells the model when and how to use it.",
+      "version": "1.0.0",
+      "source": "./plugins/logvisi"
+    }
+  ]
+}
