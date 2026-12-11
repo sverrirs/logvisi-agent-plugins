@@ -28,6 +28,10 @@ Why each check exists:
   by Codex. Until 1.0.9 the check forced one shared description, which told Copilot and Codex
   users that Lögvísi gives "Claude" access and to press "Connect", a button only the Claude app
   has. Name and version still have to agree; a description must name its own client and no other.
+* Every text a client shows is Icelandic and follows the Claude manifest's description: the three
+  manifest descriptions differ only in the client's name and sign-in sentence, Codex's
+  interface.longDescription is its manifest description, and each marketplace repeats its
+  client's text (owner decision 2026-12-11; until 1.0.11 Codex showed "Icelandic legal research").
 * No extra keys on the server entry. Until 1.0.0 the Codex file carried an OpenAI sign-in block
   (`extensions`) on the server entry. Codex (app 26.1201, codex-cli 0.174) refuses the whole
   entry with "unknown field `extensions`, expected `url` or `headers`": the plugin installs, the
@@ -39,6 +43,7 @@ Why each check exists:
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import shutil
 import sys
@@ -255,6 +260,70 @@ def check_live() -> None:
         fail("--live: the server advertises neither client-id metadata documents nor dynamic registration")
 
 
+# Every text a client shows about the plugin is Icelandic and follows ONE template, the Claude
+# manifest's description (owner decision 2026-12-11), with only the client's own name and its
+# sign-in sentence changed (see DESCRIPTION_OWN_WORDS). Until 1.0.11 Codex showed an English
+# shortDescription ("Icelandic legal research") and an English longDescription, and both
+# marketplaces carried English descriptions. If this check fails, translate the text; do not
+# relax the check.
+ENGLISH_WORDS = re.compile(r"\b(the|and|with|for|through|needs|plugins?|research|search|connect(s|ion)?)\b", re.IGNORECASE)
+# Words the template itself carries that the English pattern would otherwise catch.
+ALLOWED_IN_ICELANDIC = ("Connect við",)
+
+
+def english_in(text: str) -> str | None:
+    probe = text
+    for allowed in ALLOWED_IN_ICELANDIC:
+        probe = probe.replace(allowed, "")
+    match = ENGLISH_WORDS.search(probe)
+    return match.group(0) if match else None
+
+
+def template_skeleton(text: str) -> str:
+    """The description with the client name and the sign-in sentence removed."""
+    for client in ("GitHub Copilot", "Claude", "Codex"):
+        text = text.replace(client, "{client}")
+    return text.rsplit("Öll notkunin er gjaldfærð beint á teymið.", 1)[0]
+
+
+def check_descriptions() -> None:
+    claude = load(PORTABLE / ".claude-plugin" / "plugin.json") or {}
+    portable = load(PORTABLE / "plugin.json") or {}
+    codex = load(CODEX / ".codex-plugin" / "plugin.json") or {}
+    claude_mkt = load(ROOT / ".claude-plugin" / "marketplace.json") or {}
+    copilot_mkt = load(ROOT / ".github" / "plugin" / "marketplace.json") or {}
+    interface = codex.get("interface") or {}
+    shown = {
+        "plugins/logvisi/.claude-plugin/plugin.json description": claude.get("description"),
+        "plugins/logvisi/plugin.json description": portable.get("description"),
+        "codex/logvisi/.codex-plugin/plugin.json description": codex.get("description"),
+        "codex interface.shortDescription": interface.get("shortDescription"),
+        "codex interface.longDescription": interface.get("longDescription"),
+        ".claude-plugin/marketplace.json description": claude_mkt.get("description"),
+        ".claude-plugin/marketplace.json plugin description": ((claude_mkt.get("plugins") or [{}])[0]).get("description"),
+        ".github/plugin/marketplace.json metadata.description": (copilot_mkt.get("metadata") or {}).get("description"),
+        ".github/plugin/marketplace.json plugin description": ((copilot_mkt.get("plugins") or [{}])[0]).get("description"),
+    }
+    for label, text in shown.items():
+        if not text:
+            fail(f"{label} is empty")
+            continue
+        word = english_in(text)
+        if word:
+            fail(f"{label} is not Icelandic (found {word!r}); every text a client shows is in Icelandic")
+
+    template = template_skeleton(claude.get("description") or "")
+    for label, manifest in (("plugins/logvisi/plugin.json", portable), ("codex/logvisi/.codex-plugin/plugin.json", codex)):
+        if template_skeleton(manifest.get("description") or "") != template:
+            fail(f"{label}: the description departs from the Claude manifest's text beyond the client name and sign-in sentence")
+    if interface.get("longDescription") != codex.get("description"):
+        fail("codex interface.longDescription differs from the Codex manifest's description")
+    if shown[".claude-plugin/marketplace.json plugin description"] != claude.get("description"):
+        fail(".claude-plugin/marketplace.json: the plugin description differs from the Claude manifest's")
+    if shown[".github/plugin/marketplace.json plugin description"] != portable.get("description"):
+        fail(".github/plugin/marketplace.json: the plugin description differs from plugins/logvisi/plugin.json")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--live", action="store_true", help="also compare with the live server's metadata")
@@ -264,6 +333,7 @@ def main() -> int:
     check_skill(args.sync)
     check_manifests()
     check_marketplaces()
+    check_descriptions()
     if args.live:
         check_live()
 

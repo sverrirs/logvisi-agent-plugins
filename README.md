@@ -110,6 +110,15 @@ Or add only the connection, in `.vscode/mcp.json` of a workspace:
 The Copilot cloud agent and Copilot code review cannot use this server: GitHub's documentation
 says they do not support remote servers that sign in with OAuth.
 
+## Descriptions
+
+Every text a client shows about the plugin is in Icelandic and uses one template, the
+`description` in `plugins/logvisi/.claude-plugin/plugin.json`. The Copilot and Codex manifests
+change only the client's name and the sign-in sentence. Codex's `interface.longDescription` is the
+Codex description, `interface.shortDescription` is "Íslensk lög, reglugerðir, dómar og úrskurðir",
+and each marketplace file repeats its client's text. `scripts/check.py` fails on English text or
+on a description that leaves the template.
+
 ## What is in the repository
 
 | Path | Read by |

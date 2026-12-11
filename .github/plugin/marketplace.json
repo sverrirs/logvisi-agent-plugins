@@ -1,15 +1,17 @@
 {
   "name": "logvisi",
-  "owner": { "name": "K65 ehf." },
+  "owner": {
+    "name": "K65 ehf."
+  },
   "metadata": {
-    "description": "Plugins that connect AI coding tools to Lögvísi, the Icelandic legal research service.",
-    "version": "1.0.10"
+    "description": "Viðbætur sem tengja gervigreindarforrit við Lögvísi, íslenska lagaleit.",
+    "version": "1.0.11"
   },
   "plugins": [
     {
       "name": "logvisi",
-      "description": "The Lögvísi MCP connection and a skill that tells the model when and how to use it.",
-      "version": "1.0.10",
+      "description": "Lögvísi veitir GitHub Copilot beinan aðgang að íslenskum réttarheimildum.\n\nTengingin er ætluð lögmönnum, lögfræðingum, starfsfólki stjórnsýslunnar, laganemum og öllum sem vinna með íslensk lög.\n\n• Lagasafn: lagagreinar eins og þær eru í dag, breytingasaga, greinargerðir, nefndarálit og upphaflegt frumvarp.\n• Reglugerðasafn: reglugerðir (gildar og brottfelldar), breytingar á þeim og eldri texti einstakra greina.\n• Dómar Hæstaréttar, Landsréttar og héraðsdómstóla: leit með spurningu eða nákvæmum skilyrðum, sambærileg mál, samanburður refsinga og talning niðurstaðna.\n• Úrskurðir kærunefnda: leit, samanburður og tölfræði.\n\nDæmi um spurningar:\n• Hvað segir 2. mgr. 36. gr. laga nr. 80/2016 og hvernig hefur greinin breyst?\n• Hversu oft felldi kærunefnd útlendingamála ákvarðanir úr gildi á árunum 2023 til 2025?\n• Finndu dóma Landsréttar um ítrekaðan ölvunarakstur og berðu saman refsingarnar.\n\nTengingin les eingöngu gögn og breytir engu. Hún krefst aðgangs að Lögvísi í teymi þar sem gervigreindartenging er virk. Öll notkunin er gjaldfærð beint á teymið. Að uppsetningu lokinni skráirðu þig inn í vafra með Lögvísi-aðganginum þínum.",
+      "version": "1.0.11",
       "source": "./plugins/logvisi"
     }
   ]

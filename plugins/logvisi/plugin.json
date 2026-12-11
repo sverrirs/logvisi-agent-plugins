@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "logvisi",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Lögvísi veitir GitHub Copilot beinan aðgang að íslenskum réttarheimildum.\n\nTengingin er ætluð lögmönnum, lögfræðingum, starfsfólki stjórnsýslunnar, laganemum og öllum sem vinna með íslensk lög.\n\n• Lagasafn: lagagreinar eins og þær eru í dag, breytingasaga, greinargerðir, nefndarálit og upphaflegt frumvarp.\n• Reglugerðasafn: reglugerðir (gildar og brottfelldar), breytingar á þeim og eldri texti einstakra greina.\n• Dómar Hæstaréttar, Landsréttar og héraðsdómstóla: leit með spurningu eða nákvæmum skilyrðum, sambærileg mál, samanburður refsinga og talning niðurstaðna.\n• Úrskurðir kærunefnda: leit, samanburður og tölfræði.\n\nDæmi um spurningar:\n• Hvað segir 2. mgr. 36. gr. laga nr. 80/2016 og hvernig hefur greinin breyst?\n• Hversu oft felldi kærunefnd útlendingamála ákvarðanir úr gildi á árunum 2023 til 2025?\n• Finndu dóma Landsréttar um ítrekaðan ölvunarakstur og berðu saman refsingarnar.\n\nTengingin les eingöngu gögn og breytir engu. Hún krefst aðgangs að Lögvísi í teymi þar sem gervigreindartenging er virk. Öll notkunin er gjaldfærð beint á teymið. Að uppsetningu lokinni skráirðu þig inn í vafra með Lögvísi-aðganginum þínum.",
   "author": {
     "name": "K65 ehf.",
@@ -19,8 +19,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Lögvísi",
-        "shortDescription": "Icelandic legal research",
-        "longDescription": "Search and read Icelandic law in Lögvísi: appeals board rulings, court judgments, the lagasafn and the reglugerðasafn. Needs a Lögvísi account whose team has the AI connection switched on.",
+        "shortDescription": "Íslensk lög, reglugerðir, dómar og úrskurðir",
+        "longDescription": "Lögvísi veitir Codex beinan aðgang að íslenskum réttarheimildum.\n\nTengingin er ætluð lögmönnum, lögfræðingum, starfsfólki stjórnsýslunnar, laganemum og öllum sem vinna með íslensk lög.\n\n• Lagasafn: lagagreinar eins og þær eru í dag, breytingasaga, greinargerðir, nefndarálit og upphaflegt frumvarp.\n• Reglugerðasafn: reglugerðir (gildar og brottfelldar), breytingar á þeim og eldri texti einstakra greina.\n• Dómar Hæstaréttar, Landsréttar og héraðsdómstóla: leit með spurningu eða nákvæmum skilyrðum, sambærileg mál, samanburður refsinga og talning niðurstaðna.\n• Úrskurðir kærunefnda: leit, samanburður og tölfræði.\n\nDæmi um spurningar:\n• Hvað segir 2. mgr. 36. gr. laga nr. 80/2016 og hvernig hefur greinin breyst?\n• Hversu oft felldi kærunefnd útlendingamála ákvarðanir úr gildi á árunum 2023 til 2025?\n• Finndu dóma Landsréttar um ítrekaðan ölvunarakstur og berðu saman refsingarnar.\n\nTengingin les eingöngu gögn og breytir engu. Hún krefst aðgangs að Lögvísi í teymi þar sem gervigreindartenging er virk. Öll notkunin er gjaldfærð beint á teymið. Við uppsetningu opnast innskráning í vafra og þú skráir þig inn með Lögvísi-aðganginum þínum.",
         "developerName": "K65 ehf.",
         "category": "Productivity",
         "capabilities": [
