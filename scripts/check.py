@@ -15,7 +15,13 @@ Why each check exists:
   plugin reads different instructions from one installed by hand.
 * Two plugin folders. `plugins/logvisi` follows the published Agent Plugins 1.0 schemas exactly
   (Claude Code, GitHub Copilot CLI, VS Code). `codex/logvisi` is the folder the Codex marketplace
-  points at and must be identical to it.
+  points at, in Codex's own format: `.codex-plugin/plugin.json` and `.mcp.json`.
+* The Codex folder has NO root `plugin.json`. Codex treats a plugin with a root `plugin.json` as
+  an Agent Plugins package and then shows its model only the MCP tools that fit in 64,000 bytes
+  of tool definitions for all such plugins together (8,000 a tool; codex-rs
+  core/src/mcp_tool_exposure.rs, MAX_AGENT_PLUGIN_MCP_TOTAL_BYTES). With 1.0.0 to 1.0.3 that hid
+  25 of the 40 Lögvísi tools, every lagasafn and reglugerðasafn tool among them, with no message.
+  A plugin in Codex's own format is not limited. If this check fails, do not add the file back.
 * No extra keys on the server entry. Until 1.0.0 the Codex file carried an OpenAI sign-in block
   (`extensions`) on the server entry. Codex (app 26.1201, codex-cli 0.174) refuses the whole
   entry with "unknown field `extensions`, expected `url` or `headers`": the plugin installs, the
@@ -112,9 +118,12 @@ def check_skill(sync: bool) -> None:
 
 def check_manifests() -> None:
     portable_manifest = load(PORTABLE / "plugin.json")
-    codex_manifest = load(CODEX / "plugin.json")
+    codex_manifest = load(CODEX / ".codex-plugin" / "plugin.json")
     portable_mcp = load(PORTABLE / "mcp.json")
-    codex_mcp = load(CODEX / "mcp.json")
+    codex_mcp = load(CODEX / ".mcp.json")
+    for name in ("plugin.json", "mcp.json"):
+        if (CODEX / name).exists():
+            fail(f"codex/logvisi/{name} exists: Codex then hides most of the tools (see the module docstring)")
     claude_manifest = load(PORTABLE / ".claude-plugin" / "plugin.json")
     claude_mcp = load(PORTABLE / ".mcp.json")
 
@@ -122,13 +131,22 @@ def check_manifests() -> None:
         fail(f"plugins/logvisi/plugin.json breaks the published schema: {error}")
     for error in schema_errors("mcp", portable_mcp):
         fail(f"plugins/logvisi/mcp.json breaks the published schema: {error}")
-    for error in schema_errors("mcp", codex_mcp):
-        fail(f"codex/logvisi/mcp.json breaks the published schema: {error}")
 
-    if portable_manifest != codex_manifest:
-        fail("codex/logvisi/plugin.json differs from plugins/logvisi/plugin.json")
-    if codex_mcp != portable_mcp:
-        fail("codex/logvisi/mcp.json differs from plugins/logvisi/mcp.json")
+    if portable_manifest and codex_manifest:
+        for key in ("name", "version", "description", "author", "homepage", "keywords"):
+            if portable_manifest.get(key) != codex_manifest.get(key):
+                fail(f"codex/logvisi/.codex-plugin/plugin.json and plugins/logvisi/plugin.json disagree on {key!r}")
+        portable_interface = ((portable_manifest.get("extensions") or {}).get("com.openai") or {}).get("interface")
+        if portable_interface != codex_manifest.get("interface"):
+            fail("the Codex interface block differs between the two plugin folders")
+        if codex_manifest.get("mcpServers") != "./.mcp.json" or codex_manifest.get("skills") != "./skills/":
+            fail('codex/logvisi/.codex-plugin/plugin.json must point at "./.mcp.json" and "./skills/"')
+        for key in ("logo", "logoDark", "composerIcon"):
+            asset = (codex_manifest.get("interface") or {}).get(key)
+            if asset and not (CODEX / asset).exists():
+                fail(f"codex/logvisi: interface.{key} points at {asset}, which does not exist")
+    if ((codex_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("type") != "http":
+        fail('codex/logvisi/.mcp.json: "type" must be "http"')
 
     if portable_manifest and claude_manifest:
         for key in ("name", "version", "description"):
@@ -138,7 +156,7 @@ def check_manifests() -> None:
     urls = {
         "plugins/logvisi/mcp.json": ((portable_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("url"),
         "plugins/logvisi/.mcp.json": ((claude_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("url"),
-        "codex/logvisi/mcp.json": ((codex_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("url"),
+        "codex/logvisi/.mcp.json": ((codex_mcp or {}).get("mcpServers", {}).get("logvisi") or {}).get("url"),
     }
     for path, url in urls.items():
         if url != SERVER_URL:
@@ -151,7 +169,7 @@ def check_manifests() -> None:
     for label, document in (
         ("plugins/logvisi/mcp.json", portable_mcp),
         ("plugins/logvisi/.mcp.json", claude_mcp),
-        ("codex/logvisi/mcp.json", codex_mcp),
+        ("codex/logvisi/.mcp.json", codex_mcp),
     ):
         for name, server in ((document or {}).get("mcpServers") or {}).items():
             extra = sorted(set(server) - ALLOWED_SERVER_KEYS)

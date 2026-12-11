@@ -81,13 +81,18 @@ says they do not support remote servers that sign in with OAuth.
 |---|---|
 | `plugins/logvisi/plugin.json`, `mcp.json`, `skills/` | Copilot CLI, VS Code (Agent Plugins 1.0 format) |
 | `plugins/logvisi/.claude-plugin/plugin.json`, `.mcp.json`, `skills/` | Claude Code |
-| `codex/logvisi/` | Codex. The same files as `plugins/logvisi/` |
+| `codex/logvisi/.codex-plugin/plugin.json`, `.mcp.json`, `skills/` | Codex, in its own plugin format |
 | `*/assets/logo.png`, `logo-dark.png` | The Lögvísi mark, shown by Codex (`extensions.com.openai.interface` in `plugin.json`: logo, website, short description). Claude Code and the Agent Plugins format have no logo field |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace |
 | `.github/plugin/marketplace.json` | Copilot CLI and VS Code marketplace |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
 | `schemas/` | Copies of the published Agent Plugins 1.0 schemas, fetched 2026-12-11, used by the check |
 | `scripts/check.py` | Checks that all of the above agree |
+
+Why Codex has its own folder: Codex reads a plugin with a root `plugin.json` as an Agent Plugins
+package and shows its model only the MCP tools that fit in 64,000 bytes of tool definitions. That
+hid 25 of the 40 Lögvísi tools. A plugin in Codex's own format (`.codex-plugin/plugin.json`) has
+no such limit, so the Codex folder must not contain a root `plugin.json`; the check fails if it does.
 
 The server entry carries `type` and `url` and nothing else. Codex refuses an entry with any other
 key ("unknown field `extensions`, expected `url` or `headers`") and then loads the skill without
@@ -107,7 +112,7 @@ claude plugin validate .
 ```
 
 When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
-`plugins/logvisi/.claude-plugin/plugin.json`, `codex/logvisi/plugin.json` and
+`plugins/logvisi/.claude-plugin/plugin.json`, `codex/logvisi/.codex-plugin/plugin.json` and
 `.github/plugin/marketplace.json` together; the check fails when they differ.
 
 ## What has been tested

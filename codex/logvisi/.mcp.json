@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "logvisi": {
+      "type": "http",
+      "url": "https://mcp.logvisi.is/mcp"
+    }
+  }
+}
