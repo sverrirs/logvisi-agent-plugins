@@ -163,6 +163,13 @@ Each of the three manifests carries its own `description`, because each is shown
 client: it names that client and how that client signs in. The check fails when a description
 names another client.
 
+## Research guidance in 1.0.12
+
+The skill asks the client to pass the decision period and court or board, verify the original
+passages, and distinguish the full comparison group from its nearest examples. The public
+example is at [logvisi.is/gervigreind](https://logvisi.is/gervigreind). The team pays for
+metered calls. Opening a result in the Lögvísi website can add a separate lookup charge.
+
 ## What has been tested
 
 - Claude Code 2.1.319: `claude plugin validate` passes for the plugin and the marketplace.
