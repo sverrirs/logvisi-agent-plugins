@@ -163,6 +163,24 @@ Each of the three manifests carries its own `description`, because each is shown
 client: it names that client and how that client signs in. The check fails when a description
 names another client.
 
+## Release 1.0.14
+
+Ask for a comparison of two to four selected decisions. The client can use
+`appeals_compare` or `court_compare` to see which recorded facts differ,
+which agree and which are missing. Check the original wording before quoting.
+Research answers should name the collection, period or edition and any gaps.
+A cost estimate can use item counts before the decisions have been identified.
+
+On Windows, Codex can discover the skill but fail to read it when the shell
+reports that the app runtime provisioning service is unavailable. If your
+Codex build lists `host_skills_read` in `codex features list`, the experimental
+native reader can load the instructions without a working shell. Enable it
+with `codex features enable host_skills_read` and open a new conversation.
+This setting applies to all skills. To reverse it use
+`codex features disable host_skills_read`. The gateway also sends core guidance
+to clients at connection time. A successful tool call alone does not prove
+that the local skill was read.
+
 ## Release 1.0.13
 
 This release fixes a skill header that strict YAML readers rejected. The validator now

@@ -74,9 +74,15 @@ Start with the requested court or board, decision period and criteria. For a dis
 use appeals_stats or court_stats. Report the denominator, missing values and overlapping
 groups. For appeals_find_similar, use outcome_rates.cohort_size for the comparison group.
 Report what widened, how nearest cases were ranked and which facts differ. Court similarity
-returns ranked examples. For earlier judgments set filters.date_to to the day before
-the cutoff because the upper bound is inclusive. Never infer rates from a short list
-or predict an individual outcome. Show grouped counts first, then a small comparison
+returns ranked examples. For earlier decisions set date_to (court: filters.date_to)
+to the preceding day. Both upper bounds are inclusive.
+For two to four selected decisions use appeals_compare or court_compare with
+distinct ruling_ids from results. Check shared, different and unknown fields,
+missing records and truncation. A classification is not a quotation. Read original
+pages when the conclusion omits a key fact. Reuse records already in context.
+Appeals reads by number or with different sections may cost extra even for the
+same decision. Never infer rates from a short list or predict an individual outcome.
+Show grouped counts first, then a small comparison
 of verified cases with identifiers, shared facts, differences, outcomes and sources.
 
 Trace citations
@@ -99,6 +105,13 @@ return an older text. Reuse the result. Requesting that older edition explicitly
 can incur another charge within the hour. Do not infer wording between snapshots
 or present a bill as enacted text.
 
+Report coverage
+End every research answer with a short scope line in the user's language.
+Name the collection, board or court, dates or served edition, records held for
+that scope when known, missing text and gaps. Distinguish matches from holdings.
+For a lookup name the records or pages checked. Never imply exhaustive coverage
+from an exact count. Skip this line for estimates and non-research replies.
+
 Verify evidence
 Read the original passage for each decisive claim. If located is false, the opening
 excerpt cannot establish a match. Check matched_form, verbatim flags and truncation.
@@ -109,6 +122,12 @@ a Lögvísi case link may incur an additional charge. Never open it just to test
 Distinguish summaries, quotations and your synthesis. Say what remains unverified.
 
 Control cost
+For estimates only, never run the proposed reads. Before IDs are known, send
+{tool: "appeals_get_text_pages", item_count: 2} in estimate_cost.calls for two
+pages. Use item_count instead of arguments for batch reads or comparisons.
+Assume distinct new items, state the assumption, and never invent IDs.
+Use exact arguments when known. Separate list price, account charge, possible
+replays and optional website fees.
 For counts alone stop after the aggregate. For a spending limit estimate the planned
 calls together with estimate_cost. Check each error, total_charged_gge, remaining_gge
 and text_pages_needed against text_pages_remaining_today. An estimate reserves nothing.
