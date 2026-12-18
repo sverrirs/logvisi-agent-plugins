@@ -149,8 +149,8 @@ The skill text is written in the Lögvísi web repository (`lib/mcp-agent-extras
 `logvisi.is/tengja`. Do not edit the copies here. After changing it there:
 
 ```
-uv run --no-project --with jsonschema python scripts/check.py --sync
-uv run --no-project --with jsonschema python scripts/check.py --live
+uv run --no-project --with jsonschema --with pyyaml==6.0.5 python scripts/check.py --sync
+uv run --no-project --with jsonschema --with pyyaml==6.0.5 python scripts/check.py --live
 claude plugin validate ./plugins/logvisi
 claude plugin validate .
 ```
@@ -162,6 +162,18 @@ When the plugin changes, raise `version` in `plugins/logvisi/plugin.json`,
 Each of the three manifests carries its own `description`, because each is shown by a different
 client: it names that client and how that client signs in. The check fails when a description
 names another client.
+
+## Release 1.0.13
+
+This release fixes a skill header that strict YAML readers rejected. The validator now
+loads both skill files and compares them with the website and Claude download when
+the web checkout is present. Update the plugin or replace the manually uploaded skill.
+For ChatGPT projects and Copilot agents, copy the revised instructions from
+[the setup page](https://logvisi.is/tengja). Previously pasted text stays unchanged.
+
+The shared skill covers case comparisons, citation chains, legislative history,
+quotation checks and spending limits. Preserve complete links when citing decisions.
+Use the [research scenarios](research-evaluation.md) to compare answers across clients.
 
 ## Research guidance in 1.0.12
 

@@ -2,9 +2,9 @@
 
 Run from the repository root:
 
-    uv run --with jsonschema python scripts/check.py            # offline checks
-    uv run --with jsonschema python scripts/check.py --live     # also compare with the live server
-    uv run --with jsonschema python scripts/check.py --sync     # copy the skill from logvisi-ui-web first
+    uv run --with jsonschema --with pyyaml==6.0.5 python scripts/check.py            # offline checks
+    uv run --with jsonschema --with pyyaml==6.0.5 python scripts/check.py --live     # also compare with the live server
+    uv run --with jsonschema --with pyyaml==6.0.5 python scripts/check.py --sync     # copy the skill from logvisi-ui-web first
 
 Exit code 0 when every check passes, 1 otherwise. Each failure is printed on its own line.
 
@@ -48,7 +48,10 @@ import json
 import shutil
 import sys
 import urllib.request
+import zipfile
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTABLE = ROOT / "plugins" / "logvisi"
@@ -99,15 +102,42 @@ DESCRIPTION_OWN_WORDS = (
 
 
 def frontmatter_name(text: str) -> str | None:
+    """Parse what a skill loader sees. Matching copies can all be invalid YAML."""
     lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
         return None
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        if line.startswith("name:"):
-            return line.split(":", 1)[1].strip()
-    return None
+    end = lines.index("---", 1)
+    try:
+        meta = yaml.safe_load("\n".join(lines[1:end]))
+    except yaml.YAMLError as exc:
+        fail(f"Invalid skill YAML: {exc}")
+        return None
+    if not isinstance(meta, dict) or not any(line.strip() for line in lines[end + 1:]):
+        return None
+    description = meta.get("description")
+    if not isinstance(description, str) or not description.strip() or len(description) > 1024:
+        fail("Expected a nonempty skill description of at most 1024 characters")
+        return None
+    return meta.get("name")
+
+
+def check_download(source: bytes) -> None:
+    """The Claude upload must contain the same skill, with no other payload."""
+    with zipfile.ZipFile(WEB_SKILL.parent.parent / "logvisi.zip") as archive:
+        names = archive.namelist()
+        if sorted(names) not in (["logvisi/SKILL.md"], ["logvisi/", "logvisi/SKILL.md"]):
+            fail("Unexpected or duplicate members in the Claude download")
+            return
+        if "logvisi/" in names:
+            folder = archive.getinfo("logvisi/")
+            if not folder.is_dir() or folder.file_size or (folder.external_attr >> 16) & 0o170000 not in (0, 0o040000):
+                fail("Expected an empty directory entry in the Claude download")
+                return
+        member = archive.getinfo("logvisi/SKILL.md")
+        if (member.external_attr >> 16) & 0o170000 not in (0, 0o100000):
+            fail("The Claude skill must be a regular file")
+        elif member.file_size != len(source) or archive.read(member) != source:
+            fail("The Claude download differs from the served skill")
 
 
 def check_skill(sync: bool) -> None:
@@ -131,6 +161,7 @@ def check_skill(sync: bool) -> None:
     if len(texts) == 2 and texts[PORTABLE] != texts[CODEX]:
         fail("the two SKILL.md copies differ; run with --sync")
     if WEB_SKILL.exists():
+        check_download(WEB_SKILL.read_bytes())
         if texts.get(PORTABLE) is not None and texts[PORTABLE] != WEB_SKILL.read_bytes():
             fail("SKILL.md differs from the one logvisi-ui-web serves at /tengja; run with --sync")
     else:
@@ -204,7 +235,10 @@ def check_manifests() -> None:
         ("plugins/logvisi/.mcp.json", claude_mcp),
         ("codex/logvisi/.mcp.json", codex_mcp),
     ):
-        for name, server in ((document or {}).get("mcpServers") or {}).items():
+        servers = (document or {}).get("mcpServers") or {}
+        if set(servers) != {"logvisi"}:
+            fail(f"{label}: expected just the logvisi server")
+        for name, server in servers.items():
             extra = sorted(set(server) - ALLOWED_SERVER_KEYS)
             if extra:
                 fail(f"{label}: server {name!r} has keys {extra}; Codex refuses the entry and loads no server")
@@ -216,6 +250,9 @@ def check_marketplaces() -> None:
     copilot = load(ROOT / ".github" / "plugin" / "marketplace.json")
     codex = load(ROOT / ".agents" / "plugins" / "marketplace.json")
     version = (load(PORTABLE / "plugin.json") or {}).get("version")
+
+    if not version or (copilot or {}).get("metadata", {}).get("version") != version:
+        fail("The Copilot marketplace version must match the plugin release")
 
     def entry(document, label):
         plugins = (document or {}).get("plugins") or []
@@ -283,7 +320,7 @@ def template_skeleton(text: str) -> str:
     """The description with the client name and the sign-in sentence removed."""
     for client in ("GitHub Copilot", "Claude", "Codex"):
         text = text.replace(client, "{client}")
-    return text.rsplit("Öll notkunin er gjaldfærð beint á teymið.", 1)[0]
+    return text.rsplit("Gjaldskyld notkun færist á teymið.", 1)[0]
 
 
 def check_descriptions() -> None:
